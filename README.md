@@ -6,7 +6,10 @@ ThankLoop is a free web app for small nonprofits run by volunteers: food banks, 
 
 Built for the [Thanksgiving Thank You Hackathon](https://thanksgiving-hackathon.devpost.com/) (theme: apps that help nonprofits).
 
-**Try it:** open the live link and choose **Load sample data**, or add `?demo` to the URL.
+**Live app:** https://shermaineyap.github.io/thankloop/  
+**With sample data:** https://shermaineyap.github.io/thankloop/?demo
+
+![ThankLoop waiting list and message composer](media/composer.png)
 
 ## Why
 
@@ -26,6 +29,8 @@ Donor CRMs handle this, but they are paid and built for organisations with staff
 - **Gratitude wall.** A page of first names and what each person gave, for supporters who said yes.
 - **Spreadsheet in, spreadsheet out.** Import a CSV (or paste rows); download everything as CSV.
 - **Private.** No account and no server. Data stays in the browser's local storage; nothing leaves the device until you press a send button. Fonts are self-hosted, so not even Google Fonts sees the page load.
+
+![ThankLoop on a phone](media/phone.png)
 
 ## Run it locally
 
