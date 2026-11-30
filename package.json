@@ -1,0 +1,11 @@
+{
+  "name": "thankloop",
+  "version": "1.0.0",
+  "description": "Thank every donor and volunteer personally within 48 hours. A free, no-login tool for small nonprofits.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8765",
+    "test": "node --test tests/core.test.js"
+  }
+}

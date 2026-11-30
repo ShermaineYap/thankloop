@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThankLoop: thank every supporter within 48 hours</title>
+  <meta name="description" content="A free tool that helps small nonprofits thank every donor and volunteer personally within 48 hours. No login; data stays in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%232F7D5B' stroke-width='5'/><circle cx='16' cy='16' r='4' fill='%23E9A21F'/></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the waiting list</a>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="4.5" stroke-dasharray="58 20" stroke-linecap="round"/><circle cx="16" cy="16" r="4" class="logo-dot"/></svg>
+      <div>
+        <p class="wordmark">ThankLoop</p>
+        <p class="orgname" id="orgName">Your organisation</p>
+      </div>
+    </div>
+    <nav class="views" aria-label="Views">
+      <button class="tab" data-view="queue" aria-current="page">Thank-yous</button>
+      <button class="tab" data-view="wall">Gratitude wall</button>
+    </nav>
+    <div class="top-actions">
+      <button class="btn btn-primary" id="addBtn">Add supporter</button>
+      <button class="btn btn-quiet" id="moreBtn" aria-haspopup="menu" aria-expanded="false">More</button>
+      <div class="menu" id="moreMenu" role="menu" hidden>
+        <button role="menuitem" id="settingsBtn">Organisation settings</button>
+        <button role="menuitem" id="importBtn">Import from spreadsheet</button>
+        <button role="menuitem" id="exportBtn">Download as CSV</button>
+        <button role="menuitem" id="demoBtn2">Load sample data</button>
+        <button role="menuitem" id="clearBtn" class="danger">Delete all data</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- QUEUE VIEW -->
+    <section class="view" id="view-queue">
+      <div class="summary" id="summary" aria-live="polite"></div>
+
+      <div class="workspace">
+        <section class="queue" aria-labelledby="queueTitle">
+          <h1 id="queueTitle" class="h-queue">Waiting for a thank-you</h1>
+          <p class="hint">First-time supporters come first, then whoever has the least time left in their 48 hours.</p>
+          <ol class="list" id="queueList"></ol>
+          <div class="empty" id="queueEmpty" hidden>
+            <p class="empty-title" id="emptyTitle">No one is waiting for a thank-you.</p>
+            <p id="emptyBody">Add a donor or volunteer when a gift comes in, or load sample data to see how it works.</p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" id="emptyAdd">Add supporter</button>
+              <button class="btn btn-ghost" id="demoBtn">Load sample data</button>
+            </div>
+          </div>
+
+          <details class="done" id="doneBox">
+            <summary>Already thanked (<span id="doneCount">0</span>)</summary>
+            <ol class="list list-done" id="doneList"></ol>
+          </details>
+        </section>
+
+        <section class="composer" id="composer" aria-labelledby="composerName" hidden>
+          <button class="btn btn-quiet composer-close" id="composerClose" aria-label="Close message">Back to list</button>
+          <div class="who">
+            <h2 id="composerName" class="h-who"></h2>
+            <p class="who-meta" id="composerMeta"></p>
+          </div>
+
+          <div class="lang" role="radiogroup" aria-label="Message language">
+            <button role="radio" data-lang="en" aria-checked="true">English</button>
+            <button role="radio" data-lang="ms" aria-checked="false">Bahasa Melayu</button>
+          </div>
+
+          <label class="field-label" for="message">Message (edit it to make it yours)</label>
+          <textarea id="message" rows="11"></textarea>
+
+          <div class="send">
+            <a class="btn btn-send" id="waBtn" target="_blank" rel="noopener">Send on WhatsApp</a>
+            <a class="btn btn-ghost" id="mailBtn">Send by email</a>
+            <button class="btn btn-ghost" id="copyBtn">Copy message</button>
+            <button class="btn btn-ghost" id="printBtn">Print card</button>
+          </div>
+          <p class="send-note" id="sendNote"></p>
+
+          <div class="mark">
+            <button class="btn btn-done" id="markBtn">Mark as thanked</button>
+            <button class="btn btn-quiet" id="editBtn">Edit details</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- WALL VIEW -->
+    <section class="view" id="view-wall" hidden>
+      <div class="wall-head">
+        <h1 class="h-wall" id="wallTitle">Thank you</h1>
+        <p class="wall-sub" id="wallSub"></p>
+      </div>
+      <ul class="wall" id="wallList"></ul>
+      <p class="empty" id="wallEmpty" hidden>No one is on the wall yet. Tick "Show on the gratitude wall" when you add a supporter who has said yes.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Your data stays in this browser. Nothing is sent anywhere until you press a send button. Download a CSV now and then as a backup.</p>
+  </footer>
+
+  <!-- ADD / EDIT SUPPORTER -->
+  <dialog id="supporterDialog" aria-labelledby="supporterTitle">
+    <form method="dialog" id="supporterForm" class="form" novalidate>
+      <h2 id="supporterTitle">Add supporter</h2>
+      <div class="two">
+        <label>Full name <input name="name" required autocomplete="off"></label>
+        <label>Greet them as <input name="greetName" autocomplete="off" placeholder="e.g. Wei Ling"></label>
+      </div>
+      <fieldset class="seg">
+        <legend>They gave</legend>
+        <label><input type="radio" name="type" value="donor" checked> Money</label>
+        <label><input type="radio" name="type" value="volunteer"> Time</label>
+      </fieldset>
+      <label><span id="amountLabel">Amount (RM)</span> <input name="amount" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Received <input name="receivedAt" type="datetime-local" required></label>
+      <div class="two">
+        <label>WhatsApp number <input name="phone" type="tel" placeholder="012-345 6789" autocomplete="off"></label>
+        <label>Email <input name="email" type="email" autocomplete="off"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="firstTime"> First time they have given to us</label>
+      <label class="check"><input type="checkbox" name="onWall"> Show on the gratitude wall (they said yes)</label>
+      <label>Note for yourself <input name="note" autocomplete="off" placeholder="e.g. came to the Saturday drive"></label>
+      <p class="form-error" id="supporterError" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn btn-quiet danger" id="deleteSupporter" type="button" hidden>Delete supporter</button>
+        <span class="grow"></span>
+        <button class="btn btn-quiet" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn btn-primary" id="saveSupporter" value="save">Add supporter</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- SETTINGS -->
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <form method="dialog" id="settingsForm" class="form">
+      <h2 id="settingsTitle">Organisation settings</h2>
+      <label>Organisation name <input name="name" required></label>
+      <label>Sign messages as <input name="sender" placeholder="e.g. Aisyah, on behalf of the team"></label>
+      <fieldset class="impact">
+        <legend>What a gift pays for</legend>
+        <p class="hint">Used to write lines like "It covers 10 hot meals". Leave blank to skip.</p>
+        <div class="impact-row">
+          <span>Every RM</span>
+          <input name="impactPerRM" type="number" min="0" step="0.5" inputmode="decimal" aria-label="Ringgit per unit">
+          <span>pays for one</span>
+        </div>
+        <div class="two">
+          <label>Unit in English (plural) <input name="impactUnit" placeholder="hot meals"></label>
+          <label>Unit in Bahasa Melayu <input name="impactUnitMs" placeholder="hidangan panas"></label>
+        </div>
+      </fieldset>
+      <fieldset class="seg">
+        <legend>Default message language</legend>
+        <label><input type="radio" name="lang" value="en" checked> English</label>
+        <label><input type="radio" name="lang" value="ms"> Bahasa Melayu</label>
+      </fieldset>
+      <div class="form-actions">
+        <span class="grow"></span>
+        <button class="btn btn-quiet" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn btn-primary" value="save">Save settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- IMPORT -->
+  <dialog id="importDialog" aria-labelledby="importTitle">
+    <form method="dialog" id="importForm" class="form">
+      <h2 id="importTitle">Import from spreadsheet</h2>
+      <p class="hint">Save your sheet as CSV, or paste the rows. The first row must be column names. ThankLoop reads: name, greetName, type (donor or volunteer), amount, receivedAt, phone, email, firstTime (yes/no), onWall (yes/no), note.</p>
+      <label>CSV file <input type="file" id="importFile" accept=".csv,text/csv"></label>
+      <label>Or paste rows <textarea id="importText" rows="7" placeholder="name,type,amount,receivedAt,phone,firstTime&#10;Siti Aminah,donor,50,2026-11-29 10:00,0123456789,yes"></textarea></label>
+      <p class="form-error" id="importError" role="alert"></p>
+      <div class="form-actions">
+        <span class="grow"></span>
+        <button class="btn btn-quiet" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn btn-primary" id="importGo" value="import">Import supporters</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- CONFIRM DELETE ALL -->
+  <dialog id="clearDialog" aria-labelledby="clearTitle">
+    <form method="dialog" class="form">
+      <h2 id="clearTitle">Delete all data?</h2>
+      <p>This removes every supporter and your settings from this browser. It cannot be undone. Download a CSV first if you want a copy.</p>
+      <div class="form-actions">
+        <span class="grow"></span>
+        <button class="btn btn-quiet" value="cancel">Keep my data</button>
+        <button class="btn btn-danger" value="clear">Delete all data</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- PRINT CARD (only visible when printing) -->
+  <article class="print-card" id="printCard" aria-hidden="true">
+    <div class="pc-ring"></div>
+    <p class="pc-thanks" id="pcThanks">Thank you</p>
+    <div class="pc-body" id="pcBody"></div>
+  </article>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
